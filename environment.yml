@@ -1,0 +1,14 @@
+name: aerotrazo
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.11
+  - pip
+  - pytest
+  - pip:
+      - mediapipe==1.4.0
+      # No añadir opencv-python: choca con la versión contrib que exige mediapipe.
+      - opencv-contrib-python==5.1.0.95
+      - numpy==2.4.6
+      - -e .

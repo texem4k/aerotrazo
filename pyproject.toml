@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+# Las dependencias se fijan en environment.yml.
+[project]
+name = "aerotrazo"
+version = "0.1.0"
+description = "Pizarra que se dibuja en el aire con la mano y la webcam"
+requires-python = ">=3.11"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

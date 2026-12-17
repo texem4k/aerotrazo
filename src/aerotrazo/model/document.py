@@ -1,6 +1,6 @@
 """Stroke y Document: los trazos del dibujo, guardados como vectores.
 
-Dependencias: numpy, model.brush.
+Dependencias: numpy, model.brush, model.geometry.
 Contratos:
 - Stroke: points (float32, Nx2, píxeles del lienzo), brush. Inmutable, eq=False.
 - Document:
@@ -19,6 +19,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from aerotrazo.model.brush import Brush
+from aerotrazo.model.geometry import Point, distance_to_polyline
 
 
 @dataclass(frozen=True, eq=False)
@@ -63,23 +64,9 @@ class Document:
     def clear(self) -> None:
         self._strokes.clear()
 
-    def get_stroke_at(self, point: tuple[float, float], tolerance: float) -> int | None:
+    def get_stroke_at(self, point: Point, tolerance: float) -> int | None:
         for stroke_id, stroke in reversed(self._strokes.items()):
             reach = tolerance + stroke.brush.thickness / 2
-            if _distance_to_polyline(point, stroke.points) <= reach:
+            if distance_to_polyline(point, stroke.points) <= reach:
                 return stroke_id
         return None
-
-
-def _distance_to_polyline(point: tuple[float, float], points: np.ndarray) -> float:
-    target = np.asarray(point, dtype=np.float32)
-    if len(points) == 1:
-        return float(np.linalg.norm(points[0] - target))
-    starts = points[:-1]
-    segments = points[1:] - starts
-    lengths_sq = np.einsum("ij,ij->i", segments, segments)
-    projections = np.einsum("ij,ij->i", target - starts, segments)
-    # Los segmentos de longitud cero (puntos repetidos) se miden desde su inicio.
-    t = np.clip(projections / np.where(lengths_sq > 0, lengths_sq, 1), 0, 1)
-    nearest = starts + t[:, None] * segments
-    return float(np.linalg.norm(nearest - target, axis=1).min())

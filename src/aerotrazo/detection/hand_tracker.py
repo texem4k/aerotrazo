@@ -14,8 +14,8 @@ Notas:
 """
 
 import cv2
-import numpy as np
 import mediapipe as mp
+import numpy as np
 from mediapipe.tasks import python as mp_python
 from mediapipe.tasks.python import vision
 
@@ -32,7 +32,9 @@ class HandTracker:
         """Inicialización del modelo de manos"""
         if not model_path.is_file():
             raise FileNotFoundError(
-                f"Falta el modelo de manos en {model_path}. Descárgalo de {config.HANDMODEL_URL}")
+                f"Falta el modelo de manos en {model_path}. "
+                f"Descárgalo de {config.HANDMODEL_URL}"
+            )
         options = vision.HandLandmarkerOptions(
             base_options=mp_python.BaseOptions(model_asset_path=str(model_path)),
             running_mode=vision.RunningMode.VIDEO,
@@ -46,7 +48,6 @@ class HandTracker:
         self._smoothed: dict[Handedness, np.ndarray] = {}
         self._missed: dict[Handedness, int] = {}
 
-
     def detect(self, frame_bgr, timestamp_ms: int) -> list[Hand]:
         """Detecta y devuelve una 'Hand', abtracción de una mano con sus puntos y confianza"""
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
@@ -55,7 +56,9 @@ class HandTracker:
 
         hands = []
         seen = set()
-        for landmarks, categories in zip(result.hand_landmarks, result.handedness):
+        for landmarks, categories in zip(
+            result.hand_landmarks, result.handedness, strict=False
+        ):
             category = categories[0]
             side = _HANDEDNESS[category.category_name]
             if side in seen:  # dos detecciones con la misma etiqueta: se conserva la primera
@@ -66,7 +69,6 @@ class HandTracker:
 
         self._update_missing(seen)
         return hands
-
 
     def _smooth(self, side: Handedness, points: np.ndarray) -> np.ndarray:
         """Aplica el filtro exponencial a los puntos de una mano."""

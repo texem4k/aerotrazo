@@ -31,7 +31,7 @@ class Brush:
     spacing: float = 2.0
 
     def __post_init__(self) -> None:
-        if len(self.color) != 3 or not all(0 <= c <= 255 for c in self.color):
+        if len(self.color) != 3 or not all(0 <= channel <= 255 for channel in self.color):
             raise ValueError(f"color debe tener 3 valores entre 0 y 255: {self.color}")
         if self.thickness < 1:
             raise ValueError(f"thickness debe ser al menos 1: {self.thickness}")

@@ -1,6 +1,6 @@
 """SelectAction: elige un trazo con el gesto SELECT y resalta la selección.
 
-Dependencias: config, app_state, model (brush, document, transforms), detection.types.
+Dependencias: config, app_state, model (brush, document, geometry), detection.types.
 Contrato: update(events, state), según actions/__init__.py.
 Notas:
 - Actúa al empezar el pellizco, no en cada fotograma. Pellizcar en vacío deselecciona.

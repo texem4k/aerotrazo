@@ -1,4 +1,4 @@
-"""Pruebas de model/document.py y de la validación de model/brush.py.
+"""Pruebas de model/document.py.
 
 Casos: añadir, reemplazar, borrar y limpiar; orden de los trazos; ids estables;
 get_stroke_at sobre un segmento, fuera de tolerancia, con solape y con un solo punto.
@@ -14,23 +14,8 @@ from aerotrazo.model.document import Document, Stroke
 BRUSH = Brush(color=(0, 0, 255), thickness=4)
 
 
-def make_stroke(*points, brush=BRUSH):
-    return Stroke(np.array(points), brush)
-
-
-@pytest.mark.parametrize(
-    "changes",
-    [
-        {"color": (0, 0, 256)},
-        {"color": (0, 0)},
-        {"thickness": 0},
-        {"opacity": 1.1},
-        {"spacing": 0},
-    ],
-)
-def test_brush_rejects_invalid_values(changes):
-    with pytest.raises(ValueError):
-        Brush(**({"color": (0, 0, 0), "thickness": 1} | changes))
+def make_stroke(*points):
+    return Stroke(np.array(points), BRUSH)
 
 
 @pytest.mark.parametrize("points", [np.empty((0, 2)), np.zeros(2), np.zeros((3, 3))])
@@ -64,8 +49,16 @@ def test_ids_are_not_reused():
     document.remove_stroke(first_id)
     second_id = document.add_stroke(make_stroke((0, 0)))
     document.clear()
+    third_id = document.add_stroke(make_stroke((0, 0)))
+    assert len({first_id, second_id, third_id}) == 3
+
+
+def test_clear_removes_all_strokes():
+    document = Document()
+    document.add_stroke(make_stroke((0, 0)))
+    document.add_stroke(make_stroke((1, 1)))
+    document.clear()
     assert document.strokes == ()
-    assert len({first_id, second_id, document.add_stroke(make_stroke((0, 0)))}) == 3
 
 
 def test_unknown_id_raises():

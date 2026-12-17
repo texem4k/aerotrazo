@@ -6,8 +6,8 @@ Contratos:
 - close() y uso con `with`.
 """
 
-import time
 import math
+import time
 
 import cv2
 
@@ -16,7 +16,7 @@ from .error import CameraError
 
 
 class Camera:
-    """Webcam con su propio estado: abre la cámara al crearse y se libera con close() o `with`."""
+    """Webcam: se abre al crear el objeto y se libera con close() o `with`."""
 
     def __init__(self, w=config.RES_CAM[0], h=config.RES_CAM[1], fps=config.FPS):
         """Abre la cámara 0 y pide resolución y FPS."""
@@ -60,7 +60,7 @@ class Camera:
         self.close()
 
 
-def calculate_FPS(cam):
+def calculate_fps(cam):
     """Mide los FPS de una lectura, limitados al máximo de la cámara."""
     start = time.time()
     cam.read()
@@ -71,6 +71,6 @@ def calculate_FPS(cam):
     return min(math.ceil(1 / (end - start)), fps_max)
 
 
-def average_FPS(average, count, fps, fps_max):
+def average_fps(average, count, fps, fps_max):
     """Actualiza la media de FPS con una nueva medida, limitada al máximo."""
     return min(math.ceil((average * count + fps) / (count + 1)), fps_max)

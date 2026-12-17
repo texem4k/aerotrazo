@@ -18,11 +18,15 @@ import numpy as np
 
 
 class Handedness(Enum):
+    """Mano real del usuario: izquierda o derecha."""
+
     LEFT = auto()
     RIGHT = auto()
 
 
 class Gesture(Enum):
+    """Gestos reconocibles de una mano."""
+
     DRAW = auto()
     ERASE = auto()
     SELECT = auto()
@@ -34,11 +38,14 @@ class Gesture(Enum):
 
 @dataclass(frozen=True, eq=False)
 class Hand:
+    """Una mano detectada: 21 puntos normalizados, lateralidad y confianza."""
+
     points: np.ndarray
     handedness: Handedness
     confidence: float
 
     def __post_init__(self) -> None:
+        """Valida la forma de los puntos y los deja como array de solo lectura."""
         points = np.array(self.points, dtype=np.float32)
         if points.shape != (21, 2):
             raise ValueError(f"points debe tener forma (21, 2): {points.shape}")
@@ -48,6 +55,8 @@ class Hand:
 
 @dataclass(frozen=True)
 class GestureEvent:
+    """Gesto reconocido en una mano, con la posición del puntero en píxeles."""
+
     gesture: Gesture
     pointer: tuple[float, float]
     handedness: Handedness

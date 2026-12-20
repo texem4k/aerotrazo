@@ -32,7 +32,7 @@ comandos son los mismos en Windows (desde **Anaconda Prompt**) y en Linux.
 
    ```bash
    pytest
-   python tests/hand_tracker.py
+   python scripts/hand_tracker.py
    ```
 
    El segundo comando abre la cámara y dibuja el esqueleto de la mano. Se cierra con `q`.

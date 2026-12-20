@@ -7,11 +7,14 @@ Contratos:
 Notas:
 - MediaPipe 1.4.0 no incluye mp.solutions: usar HandLandmarker (Tasks) en modo VIDEO,
   num_hands=2 y el modelo hand_landmarker.task, que se descarga aparte.
-- timestamp_ms debe crecer en cada llamada.
+- MediaPipe exige que timestamp_ms crezca en cada llamada; detect lo garantiza subiendo
+  1 ms los valores repetidos (time.monotonic tiene poca resolución en Windows).
 - Camera entrega la imagen ya espejada (modo selfie), que es lo que MediaPipe espera para
   etiquetar la lateralidad: la etiqueta ya es la mano real del usuario, no se invierte.
 - El suavizado va por mano y se reinicia cuando la mano desaparece.
 """
+
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
@@ -30,6 +33,7 @@ class HandTracker:
 
     def __init__(self, model_path=config.HANDMODEL_PATH):
         """Inicialización del modelo de manos"""
+        model_path = Path(model_path)
         if not model_path.is_file():
             raise FileNotFoundError(
                 f"Falta el modelo de manos en {model_path}. "
@@ -47,17 +51,20 @@ class HandTracker:
         self._landmarker = vision.HandLandmarker.create_from_options(options)
         self._smoothed: dict[Handedness, np.ndarray] = {}
         self._missed: dict[Handedness, int] = {}
+        self._last_timestamp_ms = -1
 
     def detect(self, frame_bgr, timestamp_ms: int) -> list[Hand]:
         """Detecta y devuelve una 'Hand', abtracción de una mano con sus puntos y confianza"""
         rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
         image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-        result = self._landmarker.detect_for_video(image, int(timestamp_ms))
+        timestamp_ms = max(int(timestamp_ms), self._last_timestamp_ms + 1)
+        self._last_timestamp_ms = timestamp_ms
+        result = self._landmarker.detect_for_video(image, timestamp_ms)
 
         hands = []
         seen = set()
         for landmarks, categories in zip(
-            result.hand_landmarks, result.handedness, strict=False
+            result.hand_landmarks, result.handedness, strict=True
         ):
             category = categories[0]
             side = _HANDEDNESS[category.category_name]

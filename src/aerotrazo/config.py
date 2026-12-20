@@ -12,8 +12,11 @@ Notas:
 from pathlib import Path
 
 # ---------- Config para cámara ----------
-RES_CAM = (1280, 720)
+CAMERA_INDEX = 0
+RES_CAM = (1280, 720)  # resolución pedida; la cámara puede dar otra: usar frame.shape
 FPS = 30
+MAX_READ_FAILURES = 30  # lecturas fallidas seguidas antes de dar la cámara por perdida
+FPS_METER_ALPHA = 0.1  # media exponencial del medidor de FPS: menor = lectura más estable
 
 # ---------- Modelo detector de manos y conexiones entre puntos----------
 HANDMODEL_PATH = Path(__file__).resolve().parent / "hand_landmarker.task"
@@ -59,4 +62,4 @@ CONNECTION_HAND = [
 THICKNESS = [10, 20, 40, 60, 80, 100]
 
 # ---------- Nº de fotogramas seguidos para aceptar un gesto ----------
-N_FRAMES = 6
+N_FRAMES = 4

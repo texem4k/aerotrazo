@@ -1,7 +1,8 @@
 """Pruebas de model/document.py.
 
 Casos: añadir, reemplazar, borrar y limpiar; orden de los trazos; ids estables;
-get_stroke_at sobre un segmento, fuera de tolerancia, con solape y con un solo punto.
+get_stroke_at sobre un segmento, fuera de tolerancia, con solape y con un solo punto;
+revision sube con cada cambio.
 Dependencias: pytest, numpy, model.
 """
 
@@ -51,6 +52,20 @@ def test_ids_are_not_reused():
     document.clear()
     third_id = document.add_stroke(make_stroke((0, 0)))
     assert len({first_id, second_id, third_id}) == 3
+
+
+def test_revision_increases_with_every_change():
+    document = Document()
+    revisions = [document.revision]
+    stroke_id = document.add_stroke(make_stroke((0, 0)))
+    revisions.append(document.revision)
+    document.replace_stroke(stroke_id, make_stroke((1, 1)))
+    revisions.append(document.revision)
+    document.remove_stroke(stroke_id)
+    revisions.append(document.revision)
+    document.clear()
+    revisions.append(document.revision)
+    assert revisions == sorted(set(revisions))
 
 
 def test_clear_removes_all_strokes():

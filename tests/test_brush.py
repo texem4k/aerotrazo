@@ -1,6 +1,6 @@
 """Pruebas de model/brush.py.
 
-Casos: valores fuera de rango en cada campo.
+Casos: valores fuera de rango en cada campo; color y grosor no enteros.
 Dependencias: pytest, model.
 """
 
@@ -18,6 +18,8 @@ VALID_BRUSH = Brush(color=(0, 0, 0), thickness=1)
     [
         {"color": (0, 0, 256)},
         {"color": (0, 0)},
+        {"color": (0, 0, 0.5)},
+        {"thickness": 2.5},
         {"thickness": 0},
         {"opacity": 1.1},
         {"spacing": 0},

@@ -8,6 +8,8 @@ Contratos:
     remove_stroke(id), clear()
   - get_stroke_at(point, tolerance) -> int | None
   - strokes: en orden de dibujo, el último encima.
+  - revision: entero que sube con cada cambio; Renderer lo usa para saber si rehacer
+    su caché.
 Notas:
 - get_stroke_at mide la distancia a los segmentos, no solo a los puntos, suma medio grosor
   y, en caso de solape, devuelve el trazo de encima.
@@ -39,15 +41,21 @@ class Document:
     def __init__(self) -> None:
         self._strokes: dict[int, Stroke] = {}
         self._next_id = 0
+        self._revision = 0
 
     @property
     def strokes(self) -> tuple[Stroke, ...]:
         return tuple(self._strokes.values())
 
+    @property
+    def revision(self) -> int:
+        return self._revision
+
     def add_stroke(self, stroke: Stroke) -> int:
         stroke_id = self._next_id
         self._next_id += 1
         self._strokes[stroke_id] = stroke
+        self._revision += 1
         return stroke_id
 
     def get_stroke(self, stroke_id: int) -> Stroke:
@@ -57,12 +65,15 @@ class Document:
         if stroke_id not in self._strokes:
             raise KeyError(stroke_id)
         self._strokes[stroke_id] = stroke
+        self._revision += 1
 
     def remove_stroke(self, stroke_id: int) -> None:
         del self._strokes[stroke_id]
+        self._revision += 1
 
     def clear(self) -> None:
         self._strokes.clear()
+        self._revision += 1
 
     def get_stroke_at(self, point: Point, tolerance: float) -> int | None:
         for stroke_id, stroke in reversed(self._strokes.items()):

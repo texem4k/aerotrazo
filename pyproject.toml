@@ -12,6 +12,9 @@ requires-python = ">=3.11"
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 # Al cambiar la versión, actualizarla también en environment.yml y .github/workflows/ci.yml.
 [tool.ruff]
 required-version = "==0.17.7"

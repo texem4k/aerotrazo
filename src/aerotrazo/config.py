@@ -57,9 +57,34 @@ CONNECTION_HAND = [
     (19, 20),
 ]
 
+# ---------- Gestos ----------
+N_FRAMES = 4  # fotogramas seguidos para aceptar un gesto nuevo
+DRAW_EXIT_FRAMES = 2  # fotogramas para salir de DRAW: corto, para no dejar cola al trazo
+# Un dedo está extendido si dist(punta, muñeca) > ratio * dist(PIP, muñeca). Histéresis:
+# pasa a extendido por encima de ON y vuelve a plegado por debajo de OFF.
+FINGER_EXTENDED_ON = 1.15
+FINGER_EXTENDED_OFF = 1.0
 
-# ---------- Nº píxeles de grosor del trazo ----------
-THICKNESS = [10, 20, 40, 60, 80, 100]
+# ---------- Dibujo ----------
+MIN_POINT_DISTANCE = 3  # px; puntos más cercanos al anterior se descartan
+PALETTE = (  # BGR
+    (0, 0, 255),  # rojo
+    (0, 200, 0),  # verde
+    (255, 0, 0),  # azul
+    (0, 220, 255),  # amarillo
+    (255, 255, 255),  # blanco
+    (0, 0, 0),  # negro
+)
+THICKNESS = (4, 8, 12, 20, 32)  # px
+DEFAULT_COLOR = PALETTE[0]
+DEFAULT_THICKNESS = THICKNESS[1]
 
-# ---------- Nº de fotogramas seguidos para aceptar un gesto ----------
-N_FRAMES = 4
+# ---------- Depuración en pantalla ----------
+HUD_COLOR = (0, 255, 255)  # BGR
+SKELETON_LINE_COLOR = (0, 255, 0)  # BGR
+SKELETON_POINT_COLOR = (0, 0, 255)  # BGR
+
+# ---------- Ventana y teclado ----------
+WINDOW_NAME = "AeroTrazo"
+KEY_QUIT = "q"
+KEY_SKELETON = "d"  # muestra u oculta el esqueleto de la mano

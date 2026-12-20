@@ -116,6 +116,6 @@ def draw_skeleton(frame_bgr, hands: list[Hand]) -> None:
     for hand in hands:
         pts = [(int(x * w), int(y * h)) for x, y in hand.points]
         for a, b in config.CONNECTION_HAND:
-            cv2.line(frame_bgr, pts[a], pts[b], (0, 255, 0), 2)
+            cv2.line(frame_bgr, pts[a], pts[b], config.SKELETON_LINE_COLOR, 2)
         for p in pts:
-            cv2.circle(frame_bgr, p, 4, (0, 0, 255), -1)
+            cv2.circle(frame_bgr, p, 4, config.SKELETON_POINT_COLOR, -1)

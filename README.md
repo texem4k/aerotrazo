@@ -3,6 +3,33 @@
 La pizarra que se dibuja en el aire: la webcam sigue la mano y la punta del índice funciona
 como un lápiz.
 
+
+## Diagrama de la arquitectura
+
+```mermaid
+flowchart TD
+    CAM["Camera<br/>OpenCV VideoCapture"] --> TRK["HandTracker<br/>MediaPipe: 21 puntos por mano"]
+    TRK --> SMO["Suavizado<br/>filtro de la posición"]
+    SMO --> GES["GestureRecognizer<br/>clasifica el gesto"]
+ 
+    GES --> SM["AppState<br/>máquina de estados / modo actual"]
+    SM --> TB["Toolbar<br/>barra de herramientas"]
+    SM --> AREA["DrawingArea<br/>rectángulo de dos manos"]
+    SM --> TOOLS["Herramientas<br/>Dibujar · Borrar · Seleccionar"]
+ 
+    TB -->|color, grosor, herramienta| SM
+    AREA -->|límites de dibujo| TOOLS
+    TOOLS --> DOC["Document<br/>lista de Stroke"]
+    TOOLS --> XF["Transformaciones<br/>escala · rotación · traslación"]
+    XF --> DOC
+ 
+    DOC --> REN["Renderer<br/>lienzo NumPy + mezcla con vídeo"]
+    TB --> REN
+    AREA --> REN
+    CAM --> REN
+    REN --> WIN["Ventana OpenCV<br/>imshow"]
+    WIN -->|teclas| SM
+```
 ## Instalación
 
 Necesitas [Miniconda](https://docs.conda.io/en/latest/miniconda.html), Git y una webcam. Los

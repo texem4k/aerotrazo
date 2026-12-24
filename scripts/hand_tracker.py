@@ -4,12 +4,11 @@ Uso, con el entorno activo: python scripts/hand_tracker.py. Se cierra con `q`.
 """
 
 import time
-
-import cv2
-
 from aerotrazo.detection.camera import Camera
 from aerotrazo.detection.hand_tracker import HandTracker, draw_skeleton
 from aerotrazo.fps_meter import FpsMeter
+
+import cv2
 
 FONT = cv2.FONT_HERSHEY_SIMPLEX
 
